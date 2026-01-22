@@ -1,16 +1,401 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NexMind WebApp</title>
+  <title>MG Shop (Mars Games) — мерч блогера и геймера</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <h1>👋 Привет из NexMind WebApp!</h1>
-  <button id="sendBtn">Отправить результат</button>
+  <div id="app">
+    <header class="site-header">
+      <div class="container header-content">
+        <div class="logo-block">
+          <div class="logo-anim" aria-hidden="true">MG</div>
+          <div>
+            <p class="logo-title">MG Shop</p>
+            <p class="logo-subtitle">Mars Games Merch Lab</p>
+          </div>
+        </div>
+        <nav class="main-nav">
+          <a href="#home">Главная</a>
+          <a href="#about">О бренде</a>
+          <a href="#catalog">Каталог</a>
+          <a href="#generator">Генератор</a>
+          <a href="#cart">Корзина</a>
+          <a href="#contacts">Контакты</a>
+        </nav>
+        <button class="cta-button" @click="scrollToSection('catalog')">В каталог</button>
+      </div>
+    </header>
 
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <main>
+      <section id="home" class="hero">
+        <div class="container hero-grid">
+          <div class="hero-text">
+            <span class="pill">MG Shop • Mars Games</span>
+            <h1>Мерч для геймеров, которые играют <span>на Марсе</span>.</h1>
+            <p>
+              Футболки, рюкзаки, брелки и аксессуары в стиле sci-fi. Всё, что помогает выделиться в
+              потоке.
+            </p>
+            <div class="hero-actions">
+              <button class="cta-button" @click="scrollToSection('catalog')">Выбрать мерч</button>
+              <button class="ghost-button" @click="scrollToSection('generator')">Создать принт</button>
+            </div>
+            <div class="hero-stats">
+              <div>
+                <strong>120K+</strong>
+                <span>фанатов Mars Games</span>
+              </div>
+              <div>
+                <strong>48 часов</strong>
+                <span>доставка по РФ</span>
+              </div>
+              <div>
+                <strong>4.9</strong>
+                <span>средняя оценка мерча</span>
+              </div>
+            </div>
+          </div>
+          <div class="hero-banner">
+            <div class="banner-card">
+              <p class="banner-label">Герои канала</p>
+              <h2>Neon Rex, Echo Nova, Sidera</h2>
+              <p>Забери лимитированную коллекцию и стань частью команды Mars Games.</p>
+              <button class="cta-button" @click="scrollToSection('popular')">Купить сейчас</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="popular" class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2>Популярные товары</h2>
+              <p>Хиты продаж, которые выбирают подписчики MG Shop.</p>
+            </div>
+            <button class="ghost-button" @click="scrollToSection('catalog')">Смотреть каталог</button>
+          </div>
+          <div class="grid cards">
+            <article v-for="item in popularItems" :key="item.id" class="product-card">
+              <img :src="item.image" :alt="item.name" />
+              <div class="card-body">
+                <h3>{{ item.name }}</h3>
+                <p>{{ item.description }}</p>
+                <div class="price-row">
+                  <span>{{ formatPrice(item.price) }}</span>
+                  <div class="card-actions">
+                    <button class="tiny-button" @click="addToCart(item)">Купить</button>
+                    <button class="tiny-button ghost" @click="selectTryOn(item)">Попробовать на себе</button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="about" class="section dark">
+        <div class="container about-grid">
+          <div>
+            <h2>О бренде MG Shop</h2>
+            <p>
+              MG Shop — это официальная студия мерча Mars Games. Мы вдохновляемся космической эстетикой
+              и создаём вещи, которые хочется носить каждый день.
+            </p>
+            <ul class="features">
+              <li>Премиальные ткани и устойчивые красители.</li>
+              <li>Дизайны, созданные вместе с сообществом.</li>
+              <li>Коллекции по мотивам стримов и новых сезонов.</li>
+            </ul>
+          </div>
+          <div class="about-panel">
+            <h3>Футуристическая айдентика</h3>
+            <p>
+              Мы используем палитру чёрного, красного и серебристого, чтобы подчеркнуть энергию Mars Games.
+            </p>
+            <div class="badge">MG PRO-CORE</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="catalog" class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2>Каталог товаров</h2>
+              <p>Добавляйте, редактируйте и удаляйте позиции через админ-панель ниже.</p>
+            </div>
+            <button class="ghost-button" @click="resetProducts">Сбросить каталог</button>
+          </div>
+
+          <div class="grid cards">
+            <article v-for="item in products" :key="item.id" class="product-card">
+              <img :src="item.image" :alt="item.name" />
+              <div class="card-body">
+                <h3>{{ item.name }}</h3>
+                <p>{{ item.description }}</p>
+                <div class="price-row">
+                  <span>{{ formatPrice(item.price) }}</span>
+                  <div class="card-actions">
+                    <button class="tiny-button" @click="openProduct(item)">Подробнее</button>
+                    <button class="tiny-button" @click="addToCart(item)">Купить</button>
+                    <button class="tiny-button ghost" @click="selectTryOn(item)">Попробовать на себе</button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="admin-panel">
+            <h3>Админ-панель каталога</h3>
+            <form @submit.prevent="saveProduct" class="admin-form">
+              <label>
+                Название
+                <input v-model="adminForm.name" required />
+              </label>
+              <label>
+                Цена (₽)
+                <input v-model.number="adminForm.price" type="number" min="0" required />
+              </label>
+              <label>
+                Категория
+                <select v-model="adminForm.category">
+                  <option>Футболки</option>
+                  <option>Рюкзаки</option>
+                  <option>Аксессуары</option>
+                  <option>Коллекционные</option>
+                </select>
+              </label>
+              <label>
+                Описание
+                <textarea v-model="adminForm.description" rows="3" required></textarea>
+              </label>
+              <label>
+                URL изображения
+                <input v-model="adminForm.image" placeholder="https://..." required />
+              </label>
+              <div class="admin-actions">
+                <button class="cta-button" type="submit">{{ adminForm.id ? 'Обновить' : 'Добавить' }}</button>
+                <button class="ghost-button" type="button" @click="clearForm">Очистить</button>
+              </div>
+            </form>
+            <div class="admin-list">
+              <h4>Текущие товары</h4>
+              <div class="admin-item" v-for="item in products" :key="item.id">
+                <div>
+                  <strong>{{ item.name }}</strong>
+                  <span>{{ formatPrice(item.price) }}</span>
+                </div>
+                <div class="admin-item-actions">
+                  <button class="tiny-button" @click="editProduct(item)">Редактировать</button>
+                  <button class="tiny-button ghost" @click="deleteProduct(item.id)">Удалить</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tryon" class="section dark">
+        <div class="container tryon-grid">
+          <div>
+            <h2>Интерактивная примерка</h2>
+            <p>
+              Загрузите своё фото и проверьте, как мерч Mars Games смотрится именно на вас.
+            </p>
+            <div class="tryon-controls">
+              <label class="file-input">
+                Загрузить фото
+                <input type="file" accept="image/*" @change="handleTryOnUpload" />
+              </label>
+              <select v-model="selectedTryOnId">
+                <option disabled value="">Выберите товар</option>
+                <option v-for="item in products" :key="item.id" :value="item.id">{{ item.name }}</option>
+              </select>
+              <button class="ghost-button" @click="renderTryOn">Примерить</button>
+            </div>
+            <p class="hint">Подсказка: изображения мерча накладываются поверх фото через Canvas API.</p>
+          </div>
+          <div class="tryon-canvas">
+            <canvas ref="tryOnCanvas" width="420" height="520"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section id="generator" class="section">
+        <div class="container generator-grid">
+          <div>
+            <h2>Генератор принтов</h2>
+            <p>
+              Введите идею или загрузите референс, чтобы сгенерировать уникальный дизайн для футболки.
+            </p>
+            <form class="generator-form" @submit.prevent="generateImage">
+              <label>
+                Описание принта
+                <textarea v-model="generatorPrompt" rows="4" placeholder="Например: неоновый марсианский дракон"></textarea>
+              </label>
+              <label class="file-input">
+                Загрузить референс
+                <input type="file" accept="image/*" @change="handleReferenceUpload" />
+              </label>
+              <button class="cta-button" type="submit">Сгенерировать дизайн</button>
+            </form>
+            <div class="api-note">
+              <p>
+                Интеграция OpenAI Image API выполняется в функции <code>generateImage()</code> в
+                <code>script.js</code>. Там можно отправить запрос на backend (Node.js/Express или Flask)
+                и вернуть ссылку на сгенерированное изображение.
+              </p>
+            </div>
+          </div>
+          <div class="generator-preview">
+            <div v-if="generatorResult" class="preview-card">
+              <img :src="generatorResult" alt="Сгенерированный дизайн" />
+              <p>Готово! Добавьте дизайн в корзину или сохраните.</p>
+              <button class="ghost-button" @click="addGeneratedToCart">Добавить в корзину</button>
+            </div>
+            <div v-else class="preview-placeholder">
+              <p>Здесь появится результат генерации.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="product" class="section dark" v-if="selectedProduct">
+        <div class="container product-detail">
+          <div class="gallery">
+            <img :src="selectedProduct.image" :alt="selectedProduct.name" class="main-image" />
+            <div class="thumbs">
+              <img v-for="(thumb, index) in selectedProduct.gallery" :key="index" :src="thumb" alt="" />
+            </div>
+          </div>
+          <div class="product-info">
+            <h2>{{ selectedProduct.name }}</h2>
+            <p>{{ selectedProduct.description }}</p>
+            <div class="option-row">
+              <label>Размер
+                <select v-model="selectedOptions.size">
+                  <option>S</option>
+                  <option>M</option>
+                  <option>L</option>
+                  <option>XL</option>
+                </select>
+              </label>
+              <label>Цвет
+                <select v-model="selectedOptions.color">
+                  <option>Чёрный</option>
+                  <option>Красный</option>
+                  <option>Серебро</option>
+                </select>
+              </label>
+            </div>
+            <div class="price-row">
+              <span>{{ formatPrice(selectedProduct.price) }}</span>
+              <div class="card-actions">
+                <button class="cta-button" @click="addToCart(selectedProduct)">Добавить в корзину</button>
+                <button class="ghost-button" @click="buyNow(selectedProduct)">Купить сейчас</button>
+              </div>
+            </div>
+            <p class="hint">* Размер и цвет сохраняются в деталях товара в корзине.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="cart" class="section">
+        <div class="container cart-grid">
+          <div>
+            <h2>Корзина</h2>
+            <p>Корзина сохраняется в localStorage, чтобы покупки не потерялись.</p>
+            <div v-if="cart.length" class="cart-items">
+              <div class="cart-item" v-for="(item, index) in cart" :key="index">
+                <img :src="item.image" :alt="item.name" />
+                <div>
+                  <h4>{{ item.name }}</h4>
+                  <p>{{ item.description }}</p>
+                  <p class="meta">{{ item.selectedOptions }}</p>
+                </div>
+                <div class="cart-actions">
+                  <span>{{ formatPrice(item.price) }}</span>
+                  <button class="tiny-button ghost" @click="removeFromCart(index)">Удалить</button>
+                </div>
+              </div>
+              <div class="cart-total">
+                <strong>Итого: {{ formatPrice(cartTotal) }}</strong>
+                <button class="cta-button" @click="scrollToSection('checkout')">Оформить заказ</button>
+              </div>
+            </div>
+            <div v-else class="empty-state">
+              <p>Корзина пуста. Добавьте мерч из каталога или генератора.</p>
+            </div>
+          </div>
+          <div id="checkout" class="checkout">
+            <h3>Оформление заказа</h3>
+            <form @submit.prevent="submitOrder" class="checkout-form">
+              <label>
+                Имя
+                <input v-model="checkout.name" required />
+              </label>
+              <label>
+                Email
+                <input type="email" v-model="checkout.email" required />
+              </label>
+              <label>
+                Адрес доставки
+                <textarea v-model="checkout.address" rows="3" required></textarea>
+              </label>
+              <button class="cta-button" type="submit">Отправить заказ</button>
+            </form>
+            <p v-if="orderStatus" class="order-status">{{ orderStatus }}</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="contacts" class="section dark">
+        <div class="container contact-grid">
+          <div>
+            <h2>Контакты</h2>
+            <p>Свяжитесь с нами по вопросам коллабораций и поддержки.</p>
+            <div class="contact-info">
+              <p><strong>Email:</strong> hello@mgshop.gg</p>
+              <p><strong>Telegram:</strong> @marsgames_shop</p>
+              <p><strong>Адрес:</strong> Москва, Технопарк Mars Hub</p>
+            </div>
+          </div>
+          <div class="contact-card">
+            <h3>Будь в курсе релизов</h3>
+            <p>Подпишись на рассылку, чтобы получать ранний доступ к коллекциям.</p>
+            <form class="subscribe-form">
+              <input type="email" placeholder="Введите email" />
+              <button class="cta-button" type="submit">Подписаться</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <div>
+          <div class="logo-anim small" aria-hidden="true">MG</div>
+          <p>MG Shop © 2024 Mars Games. Все права защищены.</p>
+        </div>
+        <div class="footer-links">
+          <a href="#home">Главная</a>
+          <a href="#catalog">Каталог</a>
+          <a href="#generator">Генератор</a>
+          <a href="#contacts">Контакты</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
